@@ -44,7 +44,7 @@
 | A6-2-T11 | 요구 그림 4종 | `figures/` | 예측 vs 실제, 학습곡선 2장, 오차 분포, few-shot 곡선 | 4 | T10 | ☐ |
 | A6-2-T12 | README(누수 섹션 필수)·채점 | README | 미충족 갭 표 유지, ALL PASS | 5 | T11 | ☐ |
 
-## 4. 위험 · Plan B (studylog 04-plan에서)
+## 4. 위험 · Plan B (studylog 04-plan 의 원본 표를 그대로 옮긴 것)
 
 | 위험 | 대응 |
 |---|---|
