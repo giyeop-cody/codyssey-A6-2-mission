@@ -1,0 +1,22 @@
+{
+  "G1": {
+    "value": "정상 PASS + 위반 4종 실패 확인 (셔플 분할, 전체-fit 스케일러, look-ahead 윈도우, 중심 이동평균)",
+    "pass": true,
+    "how": "tests/test_leakcheck.py (pytest 종료코드)"
+  },
+  "G2": {
+    "value": "베이스라인 9종 · 최강=Naive y(t)=y(t-1) MAE 3.201 · 델타 표현 개선율 +0.41% (5시드 중 Naive 이긴 수 LSTM 4/5, GRU 5/5) · 레벨 표현은 −161%/−191% (분포 이동)",
+    "pass": true,
+    "how": "reports/baselines.csv, reports/rnn_seeds.csv — 개선율 정의 (base−model)/base×100. 개선폭이 작아 실용적 우위는 주장하지 않음"
+  },
+  "G3": {
+    "value": "오분류 134건 추출 · 태그 4종 + 조치 매핑 4행 · 고양이·개 관련 106건",
+    "pass": true,
+    "how": "reports/errors.csv, reports/error_tag_stats.csv, reports/error_action_map.csv — 자동 태그는 가설이며 '라벨 의심'은 육안 검증 실패(미확정)"
+  },
+  "G4": {
+    "value": "FT k=10: 0.775±0.042; LP k=10: 0.811±0.024; FT k=20: 0.823±0.008; LP k=20: 0.830±0.005; FT k=40: 0.838±0.014; LP k=40: 0.839±0.007 (3시드, 클래스당 k<50)",
+    "pass": true,
+    "how": "reports/fewshot.csv — 결론은 평균±표준편차가 겹치지 않을 때만 주장. 현재 전 구간 겹침 → 우열 결론 보류"
+  }
+}

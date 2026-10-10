@@ -19,32 +19,86 @@
 > 🔒 = 비공개 레포. 상태·pin 커밋은 연결 카드와 `PROGRESS.md` 에 있다. 이 표는 2026-10-10 기준이며 미션 원문 3종은 원본 데이터라 진행 상태를 쓰지 않는다.
 <!-- codyssey-links:end -->
 
-- 학습·계획·결정 기록: [codyssey-A6-2-studylog](https://github.com/giyeop-cody/codyssey-A6-2-studylog)
-- 이 레포의 일정·게이트: [`docs/learning-map.md`](docs/learning-map.md) (hub에서 발췌·자동 생성)
-- 과정 전체: [codyssey-A-studylog-hub](https://github.com/giyeop-cody/codyssey-A-studylog-hub)
+## 한눈에 보기
+
+| 요구 (미션 §2) | 산출물 | 상태 |
+|---|---|---|
+| 1. 전이학습 + 시계열 RNN 소스 | `src/transfer.py`, `src/ts_*.py`, `scripts/` | 구현 완료 |
+| 2. 성능 진단 리포트 | `reports/diagnosis.md` | 작성 (가설 표기) |
+| 3. 오차 분석표 ≥30건 | `reports/errors.csv` (134건), `reports/error_actions.md` | 완료, 라벨 의심 태그 미검증 |
+| 4. 베이스라인 비교 리포트 | `reports/baselines.csv` | 완료 (딥러닝 우위 미미) |
+| 5. 필수 그림 4종 | `figures/` (아래) | 완료 |
+| 6. 누수 방지 근거 섹션 | `reports/leakage.md`, `src/leakcheck.py` | 완료 |
+
+필수 그림 4종: `ts_learning_curves.png`·`cnn_learning_curves.png` (Train/Val 손실), `timeseries_pred.png` (예측 vs 실제), `baseline_bar.png` (베이스라인 막대), `error_gallery.png` (오분류 갤러리), 추가로 `fewshot_curve.png`.
 
 ## 실행
 
 ```bash
 pip install -r requirements.txt
-python -m pytest -q                 # 기본: 미구현 게이트는 skip
-MISSION_STRICT=1 python -m pytest -q  # 제출 직전: skip도 실패로 본다
+python scripts/run_timeseries.py     # 시계열 (yfinance 필요, CPU 약 2분)
+python scripts/run_transfer.py       # few-shot (CIFAR-10 + ResNet18 가중치 필요, CPU 약 8분)
+python scripts/run_errors.py         # 오차 분석
+python scripts/make_gates.py         # 게이트 판정 → reports/gates.json
+python -m pytest -q                  # 기본
+MISSION_STRICT=1 python -m pytest -q # 제출 직전: skip 도 실패로 본다
 ```
 
-## 상태
+데이터 준비: `data/cifar-10-batches-py/` (CIFAR-10 공식 아카이브 170,498,071 B 로 검증), `data/resnet18-f37072fd.pth` (torchvision 가중치, 접두어 `f37072fd` 확인). `data/` 는 git 추적 대상이 아니다.
 
-- 태스크 12개 중 완료(☑) **0** · 진행(◐) **0** · 남은 것 **12**
-- 게이트 4개 → `tests/test_gates.py` 가 1게이트 1함수다.
+## 결과 요약 (실측, 숫자는 reports/ 에서 복사)
 
-## 규칙
+**시계열 (AAPL 일봉 2021-10 ~ 2026-10, 1255 관측, 7/1/2 시간순)**
 
-1. 리포트에 적는 숫자는 이 레포가 실행해 만든 파일에서만 복사한다.
-2. 명세 최소치 미달은 감추지 않고 아래 표로 남긴다.
-3. `git status`에 데이터(csv·원본 이미지)가 보이면 즉시 `.gitignore`로 보낸다.
+| 모델 | MAE | RMSE | MAPE % | 개선율 vs Naive |
+|---|---|---|---|---|
+| Naive (최강 베이스라인) | 3.201 | 4.508 | 1.12 | — |
+| EMA(α=0.5) | 3.832 | 5.296 | 1.34 | −19.7% |
+| 선형회귀(lag 20) | 3.405 | 4.687 | 1.19 | −6.4% |
+| LSTM-delta (5시드 평균) | 3.188 | 4.496 | 1.113 | **+0.41%** |
+| GRU-delta (5시드 평균) | 3.193 | 4.498 | 1.114 | +0.27% |
+| LSTM-level | 8.364 | 11.975 | 2.71 | −161% |
+| GRU-level | 9.315 | 12.692 | 3.04 | −191% |
+
+- 레벨 표현 실패 원인: Test 가격의 87%가 Train 최댓값(257) 초과 → 분포 이동 (`figures/timeseries_pred.png` 점선).
+- 델타 표현: 5시드 중 LSTM 4/5, GRU 5/5가 Naive보다 낮음. 표준편차 0.004~0.007 → 일관되지만 **0.01 USD 수준으로 실용적 우위는 아님**. 주가 변화량은 거의 예측 불가능하다는 사실과 맞는 결과로 해석한다.
+
+**Few-shot (CIFAR-10 4클래스 airplane·cat·dog·truck, ResNet18 사전학습, 3시드, Test 800장)**
+
+| k (클래스당) | LP (헤드만) | FT (전체) |
+|---|---|---|
+| 10 | 0.811 ± 0.024 | 0.775 ± 0.042 |
+| 20 | 0.830 ± 0.005 | 0.823 ± 0.008 |
+| 40 | 0.839 ± 0.007 | 0.838 ± 0.014 |
+
+- 전 구간 평균±표준편차가 겹쳐 **LP/FT 우열을 주장하지 않는다**. 기존 학습기록 E5(digits, 단일 시드)의 "FT +4.2%p" 는 이번 설정에서 재현되지 않았다.
+
+**오차 분석**: 오분류 134건, 그중 고양이↔개 관련 106건(79%). 어두움·흐림·저대비 태그는 전체 오류율과 차이가 작음 → 데이터 품질 가설은 약함. 자세한 내용은 `reports/error_actions.md`.
+
+## 게이트 (reports/gates.json, 이 레포가 실측으로 판정)
+
+| 게이트 | 통과 조건 | 결과 |
+|---|---|---|
+| G1 누수 | 정상 PASS + 위반 심으면 실패 | PASS (위반 4종 모두 실패 확인) |
+| G2 베이스라인 | ≥2종 + 개선율 정의 | PASS (9종, 개선율 +0.41%) |
+| G3 오차분석 | 태그 ≥30건 + 조치 매핑 | PASS (134건, 매핑 4행) |
+| G4 전이 | LP vs FT × few-shot 곡선 (k<50) | PASS (3 k × 3 시드) — 우열은 미결 |
+
+게이트 통과 ≠ 모델 우수. 게이트는 **측정과 보고가 빠짐없이 되었는지**를 판정한다.
 
 ## 갭 표 (명세 요구 vs 현재)
 
 | 요구 | 현재 | 부족분 | 계획 |
 |---|---|---|---|
-| (구현하며 채운다. 비워두면 '미검증'으로 취급) | | | |
+| 시계열 LSTM/GRU 가 베이스라인을 **유의하게** 이김 | 델타 +0.4%, 실용적 차이 없음 | 모델 개선 여지 또는 데이터 한계 | 특성 추가(거래량·환율), 다종목 검증 |
+| Few-shot LP vs FT 비교 결론 | 3시드, 겹침 | 시드·클래스 수 부족 | 시드 5개 이상, 클래스 수 확대 |
+| 오차 태그 정확도 | 규칙 기반, 라벨 의심 육안 검증 실패 | 태그 검증 샘플 부족 | 샘플 30장 이상 육안 라벨링 |
+| 필수 그림 "오분류 이미지 갤러리" | 생성됨, 제목 텍스트 겹침 | 가독성 | 제목 단순화 |
+| 전이학습 이미지 입력 | 32px → 112px 업샘플 (CPU·RAM 제약) | 원해상도 학습 미수행 | 제약 해소 시 재실행 |
+| 보너스 (Random Search, Attention) | 미수행 | 전체 | 시간 여유 시 |
+| 시계열 입력 Torch 외 모델 | 없음 | — | — |
 
+## 기록
+
+- 학습·트러블슈팅·정정: 스터디로그 `docs/08-execution-plan.md`, `docs/09-troubleshooting.md`
+- 기존 실험 E3 의 기울기 버그 정정: `experiments/e3_gradient_check.py` (스터디로그)

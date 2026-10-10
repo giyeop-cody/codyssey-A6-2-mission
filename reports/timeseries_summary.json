@@ -1,0 +1,29 @@
+{
+  "n_obs": 1255,
+  "split_sizes": [
+    878,
+    125,
+    252
+  ],
+  "lags": 20,
+  "best_baseline": "Naive y(t)=y(t-1)",
+  "best_baseline_MAE": 3.20139445955791,
+  "leakcheck": {
+    "split_order": true,
+    "scaler_fit_in_train": true,
+    "window_no_lookahead": true,
+    "features_causal": true
+  },
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "train_price_range": [
+    122.82762145996094,
+    257.15380859375
+  ],
+  "test_frac_above_train_max": 0.8690476190476191
+}
