@@ -1,7 +1,7 @@
 """다운로드한 uoft-cs/cifar10 Parquet를 lossless RGB CIFAR 배치로 변환.
 
-curl -L https://huggingface.co/datasets/uoft-cs/cifar10/resolve/main/plain_text/train-00000-of-00001.parquet -o data/cifar-train.parquet
-curl -L https://huggingface.co/datasets/uoft-cs/cifar10/resolve/main/plain_text/test-00000-of-00001.parquet -o data/cifar-test.parquet
+curl -L https://huggingface.co/datasets/uoft-cs/cifar10/resolve/0b2714987fa478483af9968de7c934580d0bb9a2/plain_text/train-00000-of-00001.parquet -o data/cifar-train.parquet
+curl -L https://huggingface.co/datasets/uoft-cs/cifar10/resolve/0b2714987fa478483af9968de7c934580d0bb9a2/plain_text/test-00000-of-00001.parquet -o data/cifar-test.parquet
 각 파일의 SHA256과 출처를 기록한다. 원본 tar의 MD5를 확인했다고 주장하지 않는다.
 """
 import io,json,pickle,pathlib,hashlib
@@ -21,6 +21,6 @@ for split,n in [('train',50000),('test',10000)]:
  for lo,hi,name in ranges:
   with (B/name).open('wb') as f:pickle.dump({b'data':flat[lo:hi],b'labels':y[lo:hi].tolist()},f)
  provenance[split]={'rows':n,'sha256':hashlib.sha256(p.read_bytes()).hexdigest(),
-                    'source':f'https://huggingface.co/datasets/uoft-cs/cifar10/resolve/main/plain_text/{split}-00000-of-00001.parquet'}
+                    'source':f'https://huggingface.co/datasets/uoft-cs/cifar10/resolve/0b2714987fa478483af9968de7c934580d0bb9a2/plain_text/{split}-00000-of-00001.parquet'}
 (ROOT/'reports/cifar-mirror-provenance.json').write_text(json.dumps(provenance,indent=2))
 print('Lossless RGB batches prepared; source hashes recorded')

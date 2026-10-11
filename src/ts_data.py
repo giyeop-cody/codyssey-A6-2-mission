@@ -8,6 +8,8 @@
 from __future__ import annotations
 
 import pathlib
+import hashlib
+import shutil
 import numpy as np
 import pandas as pd
 
@@ -20,6 +22,14 @@ START, END = "2021-10-11", "2026-10-10"   # 약 5년 일봉 (미션 최소 3년)
 def fetch(force: bool = False) -> pd.DataFrame:
     """yfinance 로 일봉 종가를 받아 data/aapl_daily.csv 에 캐시한다."""
     if DATA.exists() and not force:
+        return load()
+    if not force:
+        frozen = ROOT / "fixtures" / "aapl_daily.csv"
+        expected = "65617e7a9800a8e76b1f03e5d6df802189be9704e40fdd13e13f3e9d460c2973"
+        if hashlib.sha256(frozen.read_bytes()).hexdigest() != expected:
+            raise ValueError("Frozen AAPL input hash mismatch")
+        DATA.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(frozen, DATA)
         return load()
     import yfinance as yf
     df = yf.download(TICKER, start=START, end=END, progress=False, auto_adjust=True)

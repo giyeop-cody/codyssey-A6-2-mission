@@ -131,7 +131,14 @@ def main():
     pd.DataFrame(all_seed).to_csv(REPORTS / "rnn_seeds.csv", index=False)
     pd.DataFrame(all_curves).to_csv(REPORTS / "ts_curves.csv", index=False)
 
+    import hashlib
+    forecasts = pd.DataFrame({"date": dates[idx_te], "actual": yte,
+                              **{name: values.mean(0) for name, values in preds.items()}})
+    forecasts.to_csv(REPORTS / "timeseries_predictions.csv", index=False)
     summary = {
+        "data_sha256": hashlib.sha256(td.DATA.read_bytes()).hexdigest(),
+        "ticker": td.TICKER, "first_date": str(df.date.iloc[0].date()),
+        "last_date": str(df.date.iloc[-1].date()), "source": "yfinance auto_adjust=True cached daily close",
         "n_obs": int(n), "split_sizes": [len(train_idx), len(val_idx), len(test_idx)],
         "lags": LAGS, "best_baseline": best_base_name, "best_baseline_MAE": float(best_base_mae),
         "leakcheck": leak, "seeds": SEEDS,
@@ -147,8 +154,9 @@ def main():
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from matplotlib import font_manager
-    cjk = [f.name for f in font_manager.fontManager.ttflist if "CJK" in f.name]
-    plt.rcParams["font.family"] = cjk[0] if cjk else "DejaVu Sans"
+    available = {f.name for f in font_manager.fontManager.ttflist}
+    candidates = ["Arial Unicode MS", "Noto Sans CJK JP", "Noto Sans CJK KR", "NanumGothic", "DejaVu Sans"]
+    plt.rcParams["font.family"] = [name for name in candidates if name in available]
     plt.rcParams["axes.unicode_minus"] = False
 
     d_te = dates[idx_te]

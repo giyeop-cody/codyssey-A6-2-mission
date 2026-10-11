@@ -1,4 +1,9 @@
 {
+  "data_sha256": "65617e7a9800a8e76b1f03e5d6df802189be9704e40fdd13e13f3e9d460c2973",
+  "ticker": "AAPL",
+  "first_date": "2021-10-11",
+  "last_date": "2026-10-09",
+  "source": "yfinance auto_adjust=True cached daily close",
   "n_obs": 1255,
   "split_sizes": [
     878,
@@ -7,7 +12,7 @@
   ],
   "lags": 20,
   "best_baseline": "Naive y(t)=y(t-1)",
-  "best_baseline_MAE": 3.20139445955791,
+  "best_baseline_MAE": 3.201393369644406,
   "leakcheck": {
     "split_order": true,
     "scaler_fit_in_train": true,
@@ -22,7 +27,7 @@
     4
   ],
   "train_price_range": [
-    122.82762145996094,
+    122.82762908935548,
     257.15380859375
   ],
   "test_frac_above_train_max": 0.8690476190476191

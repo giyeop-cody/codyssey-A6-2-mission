@@ -83,8 +83,7 @@ def main():
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from matplotlib import font_manager
-    cjk = [f.name for f in font_manager.fontManager.ttflist if "CJK" in f.name]
-    plt.rcParams["font.family"] = cjk[0] if cjk else "DejaVu Sans"
+    plt.rcParams["font.family"] = "DejaVu Sans"
     show = errs.sort_values("p_pred", ascending=False).head(30)
     ncol = 6
     nrow = int(np.ceil(len(show) / ncol))
@@ -93,8 +92,8 @@ def main():
         ax.axis("off")
     for ax, (_, r) in zip(np.ravel(axes), show.iterrows()):
         ax.imshow(Xte[int(r.test_row)])
-        ax.set_title(f"정답 {r.true_name}\n예측 {r.pred_name} ({r.p_pred:.2f})\n{str(r.tags)[:26]}", fontsize=6)
-    fig.suptitle("오분류 갤러리 (예측 확신도 높은 순 30장)", fontsize=10)
+        ax.set_title(f"#{int(r.test_row)}: {r.true_name} → {r.pred_name}\np={r.p_pred:.2f}", fontsize=7)
+    fig.suptitle("Misclassified images: top 30 by confidence (tags in CSV)", fontsize=10)
     fig.tight_layout()
     fig.savefig(FIGS / "error_gallery.png", dpi=120)
     plt.close(fig)
