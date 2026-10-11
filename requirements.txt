@@ -1,4 +1,5 @@
-numpy>=2.0
+numpy>=1.26,<2; platform_system == "Darwin" and platform_machine == "x86_64"
+numpy>=2.0; platform_system != "Darwin" or platform_machine != "x86_64"
 pandas>=2.2
 matplotlib>=3.9
 pytest>=8
@@ -6,3 +7,7 @@ yfinance>=0.2
 torch>=2.1
 torchvision>=0.16
 # 실측 버전: torch 2.14.1+cpu, torchvision 0.29.1+cpu, python 3.13
+
+# Optional public CIFAR Parquet mirror preparation
+pyarrow>=17
+Pillow>=10

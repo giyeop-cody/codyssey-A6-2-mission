@@ -68,8 +68,11 @@ def splits(seed: int, ytr: np.ndarray, yte: np.ndarray):
     return shot_idx, np.array(val_idx), np.array(test_idx)
 
 
-def backbone():
+def backbone(pretrained=True):
     m = torchvision.models.resnet18(weights=None)
+    if not pretrained:
+        m.fc = nn.Identity()
+        return m
     if WEIGHTS.exists():
         m.load_state_dict(torch.load(WEIGHTS, map_location="cpu"))
     else:
@@ -127,21 +130,31 @@ def run_lp(feat_tr, y_tr, feat_va, y_va, feat_te, y_te, seed, epochs=300, lr=1e-
     return acc, curve, prob
 
 
-def run_ft(Xs, ys, Xv, yv, Xt, yt, seed, epochs=15, lr_bb=1e-4, lr_head=1e-3, bs=16):
-    """Fine-tuning: 전체 가중치 학습 (백본 낮은 lr). 에폭별 train/val loss 기록."""
+def run_ft(Xs, ys, Xv, yv, Xt, yt, seed, epochs=15, lr_bb=1e-4, lr_head=1e-3, bs=16,
+           pretrained=True, patience=5, weight_decay=1e-4, freeze_bn=False):
+    """전체 가중치 학습; 검증 손실 최소 체크포인트 복원 및 early stopping.
+
+    pretrained=False는 동일 구조 Scratch 대조, freeze_bn은 few-shot BN 통계 보호.
+    weight_decay는 대조 가능한 정규화 강도다. test는 선택/중단에 사용하지 않는다.
+    """
     torch.manual_seed(seed)
     np.random.seed(seed)
-    net = backbone()
+    net = backbone(pretrained=pretrained)
     net.fc = nn.Linear(512, len(CLASSES))
     opt = torch.optim.Adam([
         {"params": [p for n, p in net.named_parameters() if not n.startswith("fc")], "lr": lr_bb},
         {"params": net.fc.parameters(), "lr": lr_head},
-    ], weight_decay=1e-4)
+    ], weight_decay=weight_decay)
     ys_t = torch.tensor(ys)
     curve = []
     g = torch.Generator().manual_seed(seed)
+    best, best_state, bad = float("inf"), None, 0
     for ep in range(epochs):
         net.train()
+        if freeze_bn:
+            for layer in net.modules():
+                if isinstance(layer, nn.BatchNorm2d):
+                    layer.eval()
         perm = torch.randperm(len(Xs), generator=g).numpy()
         tl, n_seen = 0.0, 0
         for s in range(0, len(perm), bs):
@@ -154,6 +167,16 @@ def run_ft(Xs, ys, Xv, yv, Xt, yt, seed, epochs=15, lr_bb=1e-4, lr_head=1e-3, bs
         logits_v = batched_logits(net, Xv)
         vl = F.cross_entropy(logits_v, torch.tensor(yv)).item()
         curve.append((tl / n_seen, vl))
+        if vl < best:
+            best, bad = vl, 0
+            best_state = {k: v.detach().clone() for k, v in net.state_dict().items()}
+        else:
+            bad += 1
+            if patience is not None and bad >= patience:
+                break
+    if best_state is None:
+        raise ValueError("epochs must be positive and validation loss must be finite")
+    net.load_state_dict(best_state)
     net.eval()
     prob = F.softmax(batched_logits(net, Xt), 1)
     acc = (prob.argmax(1).numpy() == yt).mean()

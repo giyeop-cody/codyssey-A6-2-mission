@@ -102,3 +102,13 @@ MISSION_STRICT=1 python -m pytest -q # 제출 직전: skip 도 실패로 본다
 
 - 학습·트러블슈팅·정정: 스터디로그 `docs/08-execution-plan.md`, `docs/09-troubleshooting.md`
 - 기존 실험 E3 의 기울기 버그 정정: `experiments/e3_gradient_check.py` (스터디로그)
+
+
+## 평가 대조 후 수치 정의 정정
+
+`reports/errors.csv` 기준 고양이→개 38건, 개→고양이 57건으로 상호 혼동은 95/134건(70.9%)이다. 106/134건(79.1%)은 정답이 고양이 또는 개인 모든 오류이며 상호 혼동과 다른 집계다. 조치 제안은 대조 실험을 실행하기 전까지 개선 실측으로 해석하지 않는다.
+
+
+## 평가 항목 대조 후 개선 (2026-10-11)
+
+구현 보완과 재실행 결과는 [개선 기록](docs/evaluation-improvements.md)에 정리한다. 과제 문항별 답변과 검증 범위를 함께 표시하며, 관측 한계를 성공 수치로 바꾸지 않는다.
