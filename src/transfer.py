@@ -145,7 +145,7 @@ def run_ft(Xs, ys, Xv, yv, Xt, yt, seed, epochs=15, lr_bb=1e-4, lr_head=1e-3, bs
         {"params": [p for n, p in net.named_parameters() if not n.startswith("fc")], "lr": lr_bb},
         {"params": net.fc.parameters(), "lr": lr_head},
     ], weight_decay=weight_decay)
-    ys_t = torch.tensor(ys)
+    ys_t = torch.tensor(ys, dtype=torch.long)
     curve = []
     g = torch.Generator().manual_seed(seed)
     best, best_state, bad = float("inf"), None, 0
@@ -165,7 +165,7 @@ def run_ft(Xs, ys, Xv, yv, Xt, yt, seed, epochs=15, lr_bb=1e-4, lr_head=1e-3, bs
             tl += loss.item() * len(b); n_seen += len(b)
         net.eval()
         logits_v = batched_logits(net, Xv)
-        vl = F.cross_entropy(logits_v, torch.tensor(yv)).item()
+        vl = F.cross_entropy(logits_v, torch.tensor(yv, dtype=torch.long)).item()
         curve.append((tl / n_seen, vl))
         if vl < best:
             best, bad = vl, 0

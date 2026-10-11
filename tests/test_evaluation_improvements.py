@@ -21,6 +21,6 @@ def test_validation_best_checkpoint_is_restored(monkeypatch):
     monkeypatch.setattr(transfer,'IMG',32)
     rng=np.random.default_rng(8);X=rng.integers(0,256,(8,32,32,3),dtype=np.uint8);y=np.arange(8)%4
     acc,curve,prob,net=transfer.run_ft(X,y,X,y,X,y,8,epochs=4,lr_bb=.01,lr_head=.01,bs=4,pretrained=False)
-    actual=F.cross_entropy(transfer.batched_logits(net,X),torch.tensor(y)).item()
+    actual=F.cross_entropy(transfer.batched_logits(net,X),torch.tensor(y,dtype=torch.long)).item()
     assert np.isclose(actual,min(v for t,v in curve),atol=1e-6)
     assert np.allclose(prob.sum(1),1) and 0<=acc<=1
