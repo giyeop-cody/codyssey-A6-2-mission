@@ -56,16 +56,16 @@ def splits(seed: int, ytr: np.ndarray, yte: np.ndarray):
     표본 풀에서 k 는 앞에서부터 잘라 쓴다 → k=10 ⊂ k=20 ⊂ k=40 (표본이 k 간에 같다).
     """
     rng = np.random.default_rng(seed)
-    shot_idx, val_idx = {}, []
+    shot_idx, validation_idx = {}, []
     for c in range(len(CLASSES)):
         pool = rng.permutation(np.where(ytr == c)[0])
         shot_idx[c] = pool[:max(SHOTS)]
-        val_idx += list(pool[max(SHOTS):max(SHOTS) + VAL_PER_CLASS])   # 겹치지 않음
+        validation_idx += list(pool[max(SHOTS):max(SHOTS) + VAL_PER_CLASS])   # 겹치지 않음
     test_idx = []
     for c in range(len(CLASSES)):
         t = rng.permutation(np.where(yte == c)[0])[:TEST_PER_CLASS]
         test_idx += list(t)
-    return shot_idx, np.array(val_idx), np.array(test_idx)
+    return shot_idx, np.array(validation_idx), np.array(test_idx)
 
 
 def backbone(pretrained=True):

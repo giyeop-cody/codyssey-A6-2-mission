@@ -2,10 +2,12 @@
 
 입력: reports/cnn_test_predictions.csv (run_transfer.py 가 만든 FT k=40 seed0 테스트 예측)
 산출: reports/errors.csv (오분류 전체 + 태그), reports/error_tag_stats.csv,
-      reports/error_actions.md, figures/error_gallery.png
+      reports/error_action_map.csv, figures/error_gallery.png
 
-태그는 **규칙 기반 자동 태그(가설)** 다. 규칙을 믿지 않고 갤러리 샘플을 눈으로 확인한 결과를
-reports/error_actions.md 에 함께 적는다. 규칙이 틀렸다면 규칙을 고치고 이력을 남긴다.
+여기서 만드는 태그는 **규칙 기반 자동 태그(가설)** 이며 사람 검토 순서를 정하는 보조 신호다.
+최종 실패 원인 태그는 사람이 이미지를 직접 보고 붙인다 (미션 §7 Human-in-the-loop):
+  python scripts/prepare_human_review.py  → reports/human-review/ (검토표 + 확대 이미지)
+  python scripts/apply_human_review.py    → 사람 태그 통계·갤러리·리포트
 """
 import pathlib
 import sys
@@ -16,6 +18,8 @@ import pandas as pd
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import transfer as tr  # noqa: E402
+import error_tags as et  # noqa: E402
+sys.path.insert(0, str(ROOT / "scripts"))
 
 REPORTS = ROOT / "reports"
 FIGS = ROOT / "figures"
@@ -76,36 +80,25 @@ def main():
     tag_cols = attr_cols + cause_cols
     errs = df[wrong].copy()
     errs["tags"] = errs.apply(lambda r: ",".join(c.split("_", 1)[1] for c in tag_cols if r[c]), axis=1)
+    # 미션 §4-5 권장 5개 카테고리로 옮긴 자동 후보 (사람 검토 전의 보조 신호)
+    errs = et.add_auto_columns(errs)
     errs.to_csv(REPORTS / "errors.csv", index=False, encoding="utf-8")
 
-    # ----- 갤러리 (오분류 전부 또는 최대 30장을 격자로) -----
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    from matplotlib import font_manager
-    plt.rcParams["font.family"] = "DejaVu Sans"
-    show = errs.sort_values("p_pred", ascending=False).head(30)
-    ncol = 6
-    nrow = int(np.ceil(len(show) / ncol))
-    fig, axes = plt.subplots(nrow, ncol, figsize=(ncol * 1.6, nrow * 1.9))
-    for ax in np.ravel(axes):
-        ax.axis("off")
-    for ax, (_, r) in zip(np.ravel(axes), show.iterrows()):
-        ax.imshow(Xte[int(r.test_row)])
-        ax.set_title(f"#{int(r.test_row)}: {r.true_name} → {r.pred_name}\np={r.p_pred:.2f}", fontsize=7)
-    fig.suptitle("Misclassified images: top 30 by confidence (tags in CSV)", fontsize=10)
-    fig.tight_layout()
-    fig.savefig(FIGS / "error_gallery.png", dpi=120)
-    plt.close(fig)
-
-    # ----- 조치 매핑 (태그 → 개선 방향) -----
-    actions = pd.DataFrame([
-        ("어두움 / 흐림 / 저대비 (데이터 품질)", "데이터 증강 (밝기·블러·대비 변환) 또는 해당 조건 데이터 추가 수집"),
-        ("고양이·개 (유사 클래스)", "해상도 상향·미세 조정 범위 확대, 유사 클래스 표본 추가"),
-        ("확신하고 틀림 (모델 한계)", "백본·구조 변경 또는 학습 정규화 점검 (증강만으로는 부족)"),
-        ("라벨 의심 (정답 확률 ≤0.05 & 예측 확신 ≥0.9)", "라벨 재검수 — 증강으로 해결되지 않는 데이터 정제 단계"),
-    ], columns=["태그", "조치"])
+    # ----- 조치 매핑 (미션 §4-5 카테고리 → 개선 방향 + 이 레포의 자동 근거) -----
+    rule = {
+        "데이터 품질": "어두움/흐림/저대비 (밝기·대비·선명도 하위 25%)",
+        "배경/잡음": "자동 규칙 없음 — 사람 검토로만 판정",
+        "클래스 유사성": "고양이↔개 상호 오분류",
+        "라벨 오류": "정답 확률 ≤0.05 & 예측 확신 ≥0.9 (후보일 뿐, 사람 확인 전 확정 금지)",
+        "모델 한계": "예측 확신 ≥0.9 인데 틀림",
+    }
+    actions = pd.DataFrame([(c, et.ACTIONS[c], rule[c]) for c in et.CATEGORIES],
+                           columns=["태그 카테고리", "개선 방향(미션 §4-5)", "자동 후보 규칙"])
     actions.to_csv(REPORTS / "error_action_map.csv", index=False, encoding="utf-8")
+
+    # ----- 갤러리 (태그별 그룹) 는 make_figures 가 그린다 -----
+    import make_figures
+    make_figures.main("gallery")
     print(stats.to_string())
     print(f"errors: {int(wrong.sum())} / {len(df)}  (>=30 required)")
     print("thresholds: dark<=%.3f blur<=%.5f lowcontrast<=%.3f" % (q_dark, q_blur, q_low_contrast))

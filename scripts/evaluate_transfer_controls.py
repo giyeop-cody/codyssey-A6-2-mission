@@ -25,8 +25,8 @@ def main():
    mutual=int((((truth==1)&(pred==2))|((truth==2)&(pred==1))).sum())
    rows.append(dict(strategy=strategy,seed=seed,test_acc=acc,best_epoch=best,
                     epochs_run=len(curve),cat_dog_confusions=mutual,test_n=len(ti),split_sha256=split_hash,
-                    train_loss_at_best=curve[best][0],val_loss_at_best=curve[best][1]))
-   curves.extend(dict(strategy=strategy,seed=seed,epoch=i,train_loss=t,val_loss=v) for i,(t,v) in enumerate(curve))
+                    train_loss_at_best=curve[best][0],validation_loss_at_best=curve[best][1]))
+   curves.extend(dict(strategy=strategy,seed=seed,epoch=i,train_loss=t,validation_loss=v) for i,(t,v) in enumerate(curve))
    out=dict(protocol=vars(a),common=dict(lr=.001,patience=3,selection='minimum validation loss; no test selection'),rows=rows,curves=curves,
             scope=f'new controlled {a.image_size}px experiment; not interchangeable with old 112px LP/FT results')
    (ROOT/'reports/transfer-controls.json').write_text(json.dumps(out,indent=2));print(strategy,seed,acc,mutual,'elapsed',round(time.time()-start),flush=True)

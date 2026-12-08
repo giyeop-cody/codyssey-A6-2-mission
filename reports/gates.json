@@ -10,13 +10,23 @@
     "how": "reports/baselines.csv, reports/rnn_seeds.csv — 개선율 정의 (base−model)/base×100. 개선폭이 작아 실용적 우위는 주장하지 않음"
   },
   "G3": {
-    "value": "오분류 134건 추출 · 태그 4종 + 조치 매핑 4행 · 고양이·개 관련 106건",
+    "value": "오분류 134건 추출 · 미션 §4-5 카테고리 자동 후보 4종 + 조치 매핑 5행 · 클래스 유사성(고양이↔개) 95건",
     "pass": true,
-    "how": "reports/errors.csv, reports/error_tag_stats.csv, reports/error_action_map.csv — 자동 태그는 가설이며 '라벨 의심'은 육안 검증 실패(미확정)"
+    "how": "reports/errors.csv, reports/error_action_map.csv — 자동 후보는 검토 순서용. 최종 태그는 G5(사람 검토)"
   },
   "G4": {
     "value": "FT k=10: 0.775±0.042; LP k=10: 0.811±0.024; FT k=20: 0.823±0.008; LP k=20: 0.830±0.005; FT k=40: 0.838±0.014; LP k=40: 0.839±0.007 (3시드, 클래스당 k<50)",
     "pass": true,
     "how": "reports/fewshot.csv — 결론은 평균±표준편차가 겹치지 않을 때만 주장. 현재 전 구간 겹침 → 우열 결론 보류"
+  },
+  "G5": {
+    "value": "사람 검토 0건 / 최소 30건",
+    "pass": false,
+    "how": "reports/human-review/review_sheet.csv → scripts/apply_human_review.py (AI 검토자 표기는 거부)"
+  },
+  "BONUS": {
+    "value": "Random Search 36회(coarse 24 → fine 12) · Naive y(t)=y(t-1) MAE 3.201; LSTM-delta 기본 (lags 20) MAE 3.189; Random Search 최종 설정 MAE 3.196; LSTM+Attention (lags 20) MAE 3.195; LSTM-delta (lags 60) MAE 3.188; LSTM+Attention (lags 60) MAE 3.191",
+    "pass": true,
+    "how": "reports/bonus_results.csv, reports/bonus_random_search.csv, reports/bonus.md — 보너스는 성능 우위가 아니라 수행·분석 여부로 판정"
   }
 }

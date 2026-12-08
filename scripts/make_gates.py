@@ -46,9 +46,37 @@ def g3():
     m = pd.read_csv(REPORTS / "error_action_map.csv")
     n = len(e)
     ok = n >= 30 and len(m) >= 3
-    return {"value": f"오분류 {n}건 추출 · 태그 4종 + 조치 매핑 {len(m)}행 · 고양이·개 관련 {int(e.tags.fillna('').str.contains('유사클래스').sum())}건",
+    cats = e.auto_categories.fillna("").str.split(";").explode()
+    cover = sorted(set(cats[cats != ""]))
+    return {"value": (f"오분류 {n}건 추출 · 미션 §4-5 카테고리 자동 후보 {len(cover)}종 + 조치 매핑 {len(m)}행 · "
+                      f"클래스 유사성(고양이↔개) {int((e.auto_primary == '클래스 유사성').sum())}건"),
             "pass": bool(ok),
-            "how": "reports/errors.csv, reports/error_tag_stats.csv, reports/error_action_map.csv — 자동 태그는 가설이며 '라벨 의심'은 육안 검증 실패(미확정)"}
+            "how": "reports/errors.csv, reports/error_action_map.csv — 자동 후보는 검토 순서용. 최종 태그는 G5(사람 검토)"}
+
+
+def g5():
+    """미션 §7: 오차 분석은 사람이 직접 확인. 학습자가 review_sheet.csv 를 채워야 PASS."""
+    sys.path.insert(0, str(ROOT / "src"))
+    import error_tags as et
+    sheet = et.load_review()
+    done = et.completed_reviews(sheet)
+    problems = et.validate(sheet) if not sheet.empty else ["검토표 없음"]
+    ok = not problems and len(done) >= et.MIN_HUMAN_REVIEWS
+    return {"value": f"사람 검토 {len(done)}건 / 최소 {et.MIN_HUMAN_REVIEWS}건" + (f" · 형식 오류 {len(problems)}건" if problems else ""),
+            "pass": bool(ok),
+            "how": "reports/human-review/review_sheet.csv → scripts/apply_human_review.py (AI 검토자 표기는 거부)"}
+
+
+def bonus():
+    f = REPORTS / "bonus_results.csv"
+    if not f.exists():
+        return {"value": "미실행", "pass": False, "how": "python scripts/run_bonus.py"}
+    r = pd.read_csv(f).set_index("model")
+    rs = pd.read_csv(REPORTS / "bonus_random_search.csv")
+    parts = [f"{k} MAE {r.loc[k, 'MAE']:.3f}" for k in r.index]
+    return {"value": f"Random Search {len(rs)}회(coarse {int((rs.stage == 'coarse').sum())} → fine {int((rs.stage == 'fine').sum())}) · " + "; ".join(parts),
+            "pass": True,
+            "how": "reports/bonus_results.csv, reports/bonus_random_search.csv, reports/bonus.md — 보너스는 성능 우위가 아니라 수행·분석 여부로 판정"}
 
 
 def g4():
@@ -65,7 +93,7 @@ def g4():
 
 
 if __name__ == "__main__":
-    gates = {"G1": g1(), "G2": g2(), "G3": g3(), "G4": g4()}
+    gates = {"G1": g1(), "G2": g2(), "G3": g3(), "G4": g4(), "G5": g5(), "BONUS": bonus()}
     (REPORTS / "gates.json").write_text(json.dumps(gates, ensure_ascii=False, indent=2), encoding="utf-8")
     for k, v in gates.items():
         print(k, "PASS" if v["pass"] else "FAIL", "-", v["value"])

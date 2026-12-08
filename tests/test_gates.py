@@ -39,3 +39,14 @@ def test_04_G4_LP_vs_FT_few_shot_곡선():
     from conftest import gate_record
     gate_record("G4")
 
+
+def test_05_G5_사람_검토_30건():
+    """[G5] 미션 §7 Human-in-the-loop — 학습자가 review_sheet.csv 를 30건 이상 채워야 PASS.
+    학습자 작업이 남아 있는 동안 기본 모드는 skip, 제출 직전 MISSION_STRICT=1 에서는 fail."""
+    import os
+    rec = (metric("gates.json") or {}).get("G5")
+    if rec is None or not rec["pass"]:
+        if os.environ.get("MISSION_STRICT") != "1":
+            pytest.skip(f"사람 검토 대기: {rec['value'] if rec else 'gates.json 에 G5 없음'}")
+    from conftest import gate_record
+    gate_record("G5")

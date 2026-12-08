@@ -67,7 +67,7 @@ def run_variant(variant, y, dates, tr, va, te):
             seed_rows.append({"variant": variant, "model": kind.upper(), "seed": s,
                               "best_epoch": best_ep, **tm.metrics(p, yte)})
             curves += [{"variant": variant, "model": kind.upper(), "seed": s, "epoch": e,
-                        "train_mse": a, "val_mse": b} for e, (a, b) in enumerate(zip(trc, vac))]
+                        "train_mse": a, "validation_mse": b} for e, (a, b) in enumerate(zip(trc, vac))]
         out[kind.upper()] = {"preds": np.stack(ps), "seed_rows": seed_rows, "curves": curves, "yte": yte}
     return out
 
@@ -79,7 +79,7 @@ def main():
     n = len(y)
     tr, va, te = td.split_indices(n)
     train_idx = np.arange(tr[0], tr[1])
-    val_idx = np.arange(va[0], va[1])
+    validation_idx = np.arange(va[0], va[1])
     test_idx = np.arange(te[0], te[1])
 
     # ----- 1) 누수 검사 (정상 설정에서 PASS 해야 한다) -----
@@ -89,7 +89,7 @@ def main():
         "lag1": lambda s: np.concatenate([[np.nan], s[:-1]]),
         "sma5": lambda s: pd.Series(s).shift(1).rolling(5).mean().to_numpy(),
     }
-    leak = lk.run_all(train_idx, val_idx, test_idx, scaler_fit_idx=train_idx,
+    leak = lk.run_all(train_idx, validation_idx, test_idx, scaler_fit_idx=train_idx,
                       window_idx_matrix=win_idx, window_targets=idx_te,
                       feature_fns=feats, series=y)
 
@@ -139,7 +139,7 @@ def main():
         "data_sha256": hashlib.sha256(td.DATA.read_bytes()).hexdigest(),
         "ticker": td.TICKER, "first_date": str(df.date.iloc[0].date()),
         "last_date": str(df.date.iloc[-1].date()), "source": "yfinance auto_adjust=True cached daily close",
-        "n_obs": int(n), "split_sizes": [len(train_idx), len(val_idx), len(test_idx)],
+        "n_obs": int(n), "split_sizes": [len(train_idx), len(validation_idx), len(test_idx)],
         "lags": LAGS, "best_baseline": best_base_name, "best_baseline_MAE": float(best_base_mae),
         "leakcheck": leak, "seeds": SEEDS,
         "train_price_range": [float(y[train_idx].min()), float(y[train_idx].max())],
@@ -149,46 +149,11 @@ def main():
     print(table.to_string())
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 
-    # ----- 4) 그림 (한글 글꼴 지정) -----
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    from matplotlib import font_manager
-    available = {f.name for f in font_manager.fontManager.ttflist}
-    candidates = ["Arial Unicode MS", "Noto Sans CJK JP", "Noto Sans CJK KR", "NanumGothic", "DejaVu Sans"]
-    plt.rcParams["font.family"] = [name for name in candidates if name in available]
-    plt.rcParams["axes.unicode_minus"] = False
-
-    d_te = dates[idx_te]
-    fig, ax = plt.subplots(figsize=(9, 4))
-    ax.plot(d_te, yte, label="실제", color="black", lw=1.2)
-    ax.plot(d_te, base["Naive y(t)=y(t-1)"], label="Naive", alpha=.7)
-    ax.plot(d_te, preds["lstm-delta"].mean(0), label="LSTM-delta (5시드 평균)", alpha=.9)
-    ax.plot(d_te, preds["gru-delta"].mean(0), label="GRU-delta (5시드 평균)", alpha=.9)
-    ax.plot(d_te, preds["lstm-level"].mean(0), label="LSTM-level", ls="--", alpha=.6)
-    ax.set_title("AAPL 종가: 예측 vs 실제 (Test 구간)")
-    ax.legend(fontsize=8); fig.autofmt_xdate(); fig.tight_layout()
-    fig.savefig(FIGS / "timeseries_pred.png", dpi=110); plt.close(fig)
-
-    fig, ax = plt.subplots(figsize=(9, 4.5))
-    ax.barh(table["model"], table["MAE"], color=["#999" if k == "baseline" else "#4a7" for k in table.kind])
-    ax.invert_yaxis(); ax.set_xlabel("MAE (USD, 낮을수록 좋음)")
-    ax.set_title("베이스라인 vs 딥러닝 (Test)")
-    fig.tight_layout(); fig.savefig(FIGS / "baseline_bar.png", dpi=110); plt.close(fig)
-
-    cdf = pd.DataFrame(all_curves)
-    keys = [("LSTM", "level"), ("GRU", "level"), ("LSTM", "delta"), ("GRU", "delta")]
-    fig, axes = plt.subplots(1, 4, figsize=(15, 3.8), sharey=False)
-    for ax, (kind, var) in zip(axes, keys):
-        sub = cdf[(cdf.model == kind) & (cdf.variant == var)]
-        for _, g in sub.groupby("seed"):
-            ax.plot(g.epoch, g.train_mse, color="C0", alpha=.35)
-            ax.plot(g.epoch, g.val_mse, color="C3", alpha=.35)
-        ax.plot([], [], color="C0", label="Train MSE"); ax.plot([], [], color="C3", label="Val MSE")
-        ax.set_title(f"{kind}-{var}", fontsize=10); ax.set_xlabel("epoch"); ax.set_yscale("log"); ax.legend(fontsize=7)
-    axes[0].set_ylabel("MSE (표준화, log)")
-    fig.tight_layout(); fig.savefig(FIGS / "ts_learning_curves.png", dpi=110); plt.close(fig)
-
+    # ----- 4) 그림: 저장된 CSV 에서 다시 그린다 (미션 §8 가이드, make_figures.py) -----
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import make_figures
+    for fig_name in ("ts_curves", "pred", "bar"):
+        make_figures.main(fig_name)
 
 if __name__ == "__main__":
     main()

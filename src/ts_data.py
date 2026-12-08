@@ -48,7 +48,7 @@ def load() -> pd.DataFrame:
 
 
 def split_indices(n: int, ratios=(0.7, 0.1, 0.2)):
-    """시간순 분할 구간 [lo, hi) 3개. 항상 train < val < test 순서."""
+    """시간순 분할 구간 [lo, hi) 3개. 항상 train < validation < test 순서."""
     a = int(n * ratios[0])
     b = int(n * (ratios[0] + ratios[1]))
     return (0, a), (a, b), (b, n)

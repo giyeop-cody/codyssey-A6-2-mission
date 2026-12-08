@@ -2,7 +2,7 @@
 
 - 모든 모델은 동일한 Test 구간 인덱스에서 평가한다.
 - 베이스라인은 y 전체 시계열을 쓰되 target 시점 i 의 예측에는 y[<i] 만 쓴다.
-- 딥러닝 모델은 train 통계로 정규화하고 val 손실로 early stopping 한다.
+- 딥러닝 모델은 train 통계로 정규화하고 validation 손실로 early stopping 한다.
 """
 from __future__ import annotations
 
@@ -48,7 +48,7 @@ def train_rnn(kind: str, X_tr, y_tr, X_va, y_va, seed: int, hidden: int = 32,
               lr: float = 1e-3, max_epochs: int = 200, patience: int = 25):
     """kind = 'lstm' | 'gru'. 입력 (N, lags) 를 (N, lags, 1) 로 본다.
 
-    반환: (모델, train_loss 곡선, val_loss 곡선, best_epoch)
+    반환: (모델, train_loss 곡선, validation_loss 곡선, best_epoch)
     """
     import torch
     import torch.nn as nn

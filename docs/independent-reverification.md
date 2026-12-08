@@ -22,7 +22,7 @@
 
 **문항**: Train/Validation Loss 곡선이 시각화되어 있고, 편향/분산 진단이 리포트에 포함되어 있는가?
 
-**답변**: ts_learning_curves/cnn_learning_curves와 diagnosis.md가 있다. level 모델은 Train/Val 손실이 비슷하지만 Test 87%가 Train 최대 가격을 넘어 분포 이동으로 진단한다. delta는 Naive에 가까운 작은 개선으로 정보 부족/high bias 가설이며 확정 원인으로 표기하지 않는다.
+**답변**: ts_learning_curves/cnn_learning_curves와 diagnosis.md가 있다. level 모델은 Train/Validation 손실이 비슷하지만 Test 87%가 Train 최대 가격을 넘어 분포 이동으로 진단한다. delta는 Naive에 가까운 작은 개선으로 정보 부족/high bias 가설이며 확정 원인으로 표기하지 않는다.
 
 기존 고정커밋 답변을 보존했다. 이번 회귀검사는 위 실행범위이며 본문에 새로운 정성실험을 추가했다고 주장하지 않는다.
 
@@ -48,7 +48,7 @@
 
 **문항**: 데이터셋 분할(Train/Val/Test)을 Data Leakage 없이 어떻게 수행했는지 설명할 수 있는가?
 
-**답변**: 시계열은 시간순 7/1/2로 분할하며 입력 y[i−lags:i]와 target y[i]를 분리한다. 이미지 few-shot은 공식 train 안에서 학습/val을 중복 없이 자르고 공식 test 800장을 별도로 쓴다. 작은 k는 큰 k의 부분집합으로 비교 표본을 맞춘다.
+**답변**: 시계열은 시간순 7/1/2로 분할하며 입력 y[i−lags:i]와 target y[i]를 분리한다. 이미지 few-shot은 공식 train 안에서 학습/Validation을 중복 없이 자르고 공식 test 800장을 별도로 쓴다. 작은 k는 큰 k의 부분집합으로 비교 표본을 맞춘다.
 
 기존 고정커밋 답변을 보존했다. 이번 회귀검사는 위 실행범위이며 본문에 새로운 정성실험을 추가했다고 주장하지 않는다.
 
@@ -72,7 +72,7 @@
 
 **문항**: 정규화(Scaling)의 Fit 구간이 Train 데이터에만 한정되어 있는지 코드에서 확인할 수 있는가?
 
-**답변**: run_timeseries가 정규화 통계를 train에서만 계산하고 val/test에는 적용만 한다. leakcheck의 fit_idx⊂train 검사는 전체 fit 위반을 거부한다. ImageNet mean/std는 외부 사전학습의 고정 통계이며 현재 CIFAR test에서 추정한 통계가 아니다.
+**답변**: run_timeseries가 정규화 통계를 train에서만 계산하고 Validation/Test에는 적용만 한다. leakcheck의 fit_idx⊂train 검사는 전체 fit 위반을 거부한다. ImageNet mean/std는 외부 사전학습의 고정 통계이며 현재 CIFAR test에서 추정한 통계가 아니다.
 
 기존 고정커밋 답변을 보존했다. 이번 회귀검사는 위 실행범위이며 본문에 새로운 정성실험을 추가했다고 주장하지 않는다.
 

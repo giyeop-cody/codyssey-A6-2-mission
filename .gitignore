@@ -1,6 +1,7 @@
 data/
 *.csv
 !reports/*.csv
+!reports/human-review/*.csv
 *.npy
 __pycache__/
 *.pyc

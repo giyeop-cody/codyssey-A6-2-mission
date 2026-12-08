@@ -1,4 +1,4 @@
-variant,model,seed,epoch,train_mse,val_mse
+variant,model,seed,epoch,train_mse,validation_mse
 level,LSTM,0,0,0.49676984548568726,0.8806986808776855
 level,LSTM,0,1,0.09399240463972092,0.22804459929466248
 level,LSTM,0,2,0.057280030101537704,0.13888290524482727

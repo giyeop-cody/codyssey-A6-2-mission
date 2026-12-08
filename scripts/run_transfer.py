@@ -30,8 +30,8 @@ def main():
     net = tr.backbone()                      # 사전학습 백본 (LP 특징 추출용, 고정)
     rows, curves, preds = [], [], []
     for seed in tr.SEEDS:
-        shot_idx, val_idx, test_idx = tr.splits(seed, ytr, yte)
-        Xv, yv = Xtr[val_idx], ytr[val_idx]
+        shot_idx, validation_idx, test_idx = tr.splits(seed, ytr, yte)
+        Xv, yv = Xtr[validation_idx], ytr[validation_idx]
         Xt, yt = Xte[test_idx], yte[test_idx]
         feat_va = tr.features(net, Xv)
         feat_te = tr.features(net, Xt)
@@ -43,13 +43,13 @@ def main():
             acc_lp, cur_lp, _ = tr.run_lp(feat_s, torch.tensor(ys), feat_va, torch.tensor(yv),
                                           feat_te, torch.tensor(yt), seed)
             rows.append({"strategy": "LP", "shots_per_class": k, "seed": seed, "test_acc": acc_lp})
-            curves += [{"strategy": "LP", "k": k, "seed": seed, "epoch": e, "train_loss": a, "val_loss": b}
+            curves += [{"strategy": "LP", "k": k, "seed": seed, "epoch": e, "train_loss": a, "validation_loss": b}
                        for e, (a, b) in enumerate(cur_lp)]
             print(f"[LP] k={k} seed={seed} acc={acc_lp:.3f} t={time.time()-t0:.0f}s", flush=True)
             # ---- FT ----
             acc_ft, cur_ft, prob, _ = tr.run_ft(Xs, ys, Xv, yv, Xt, yt, seed)
             rows.append({"strategy": "FT", "shots_per_class": k, "seed": seed, "test_acc": acc_ft})
-            curves += [{"strategy": "FT", "k": k, "seed": seed, "epoch": e, "train_loss": a, "val_loss": b}
+            curves += [{"strategy": "FT", "k": k, "seed": seed, "epoch": e, "train_loss": a, "validation_loss": b}
                        for e, (a, b) in enumerate(cur_ft)]
             print(f"[FT] k={k} seed={seed} acc={acc_ft:.3f} t={time.time()-t0:.0f}s", flush=True)
             if k == max(tr.SHOTS) and seed == tr.SEEDS[0]:
@@ -84,15 +84,10 @@ def main():
     ax.set_title("Few-shot: Linear Probing vs Fine-tuning (3시드)")
     ax.legend(); fig.tight_layout(); fig.savefig(FIGS / "fewshot_curve.png", dpi=110); plt.close(fig)
 
-    cdf = pd.DataFrame(curves)
-    cft = cdf[(cdf.strategy == "FT") & (cdf.k == max(tr.SHOTS))]
-    fig, ax = plt.subplots(figsize=(6, 4))
-    for _, g in cft.groupby("seed"):
-        ax.plot(g.epoch, g.train_loss, color="C0", alpha=.5)
-        ax.plot(g.epoch, g.val_loss, color="C3", alpha=.5)
-    ax.plot([], [], color="C0", label="Train loss"); ax.plot([], [], color="C3", label="Val loss")
-    ax.set_title(f"FT 학습 곡선 (k={max(tr.SHOTS)}, 3시드)"); ax.set_xlabel("epoch"); ax.legend()
-    fig.tight_layout(); fig.savefig(FIGS / "cnn_learning_curves.png", dpi=110); plt.close(fig)
+    # Train/Validation 손실 곡선은 저장된 CSV 에서 그린다 (make_figures.py, 미션 §8)
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import make_figures
+    make_figures.main("cnn_curves")
     print(f"done in {time.time()-t0:.0f}s", flush=True)
 
 
