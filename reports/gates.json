@@ -10,9 +10,9 @@
     "how": "reports/baselines.csv, reports/rnn_seeds.csv — 개선율 정의 (base−model)/base×100. 개선폭이 작아 실용적 우위는 주장하지 않음"
   },
   "G3": {
-    "value": "오분류 134건 추출 · 태그 4종 + 조치 매핑 4행 · 고양이·개 관련 106건",
+    "value": "오분류 134건 추출 · 시각 검토 30건(이미지 태그 5종) · 조치 매핑 4행 · 고양이·개 관련 106건",
     "pass": true,
-    "how": "reports/errors.csv, reports/error_tag_stats.csv, reports/error_action_map.csv — 자동 태그는 가설이며 '라벨 의심'은 육안 검증 실패(미확정)"
+    "how": "reports/errors.csv, errors-visual-review.csv, figures/error_review_30/, error_action_map.csv — 자동 태그는 가설이고, '라벨 의심'은 판독 30건에서 확정 0건"
   },
   "G4": {
     "value": "FT k=10: 0.775±0.042; LP k=10: 0.811±0.024; FT k=20: 0.823±0.008; LP k=20: 0.830±0.005; FT k=40: 0.838±0.014; LP k=40: 0.839±0.007 (3시드, 클래스당 k<50)",

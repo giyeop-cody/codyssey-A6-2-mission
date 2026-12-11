@@ -135,6 +135,19 @@ def main():
     forecasts = pd.DataFrame({"date": dates[idx_te], "actual": yte,
                               **{name: values.mean(0) for name, values in preds.items()}})
     forecasts.to_csv(REPORTS / "timeseries_predictions.csv", index=False)
+
+    # 개선율의 불확실성: 같은 Test 구간의 절대오차 차이를 부트스트랩으로 본다.
+    rng_b = np.random.default_rng(0)
+    naive_pred = base["Naive y(t)=y(t-1)"]
+    sig = []
+    for name in ("lstm-delta", "gru-delta"):
+        diff = (np.abs(yte - forecasts[name].to_numpy()) - np.abs(yte - naive_pred))[1:]
+        bs = np.array([rng_b.choice(diff, len(diff), replace=True).mean() for _ in range(5000)])
+        sig.append({"model": name, "mean_diff": float(diff.mean()),
+                    "ci95_low": float(np.percentile(bs, 2.5)), "ci95_high": float(np.percentile(bs, 97.5)),
+                    "n_test": int(len(diff)), "bootstrap": 5000, "seed": 0,
+                    "note": "absolute error diff (model - naive), negative = model better"})
+    pd.DataFrame(sig).to_csv(REPORTS / "timeseries_significance.csv", index=False)
     summary = {
         "data_sha256": hashlib.sha256(td.DATA.read_bytes()).hexdigest(),
         "ticker": td.TICKER, "first_date": str(df.date.iloc[0].date()),
