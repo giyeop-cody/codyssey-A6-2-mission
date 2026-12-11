@@ -6,7 +6,8 @@ pytest>=8
 yfinance>=0.2
 torch>=2.1
 torchvision>=0.16
-# 실측 버전: torch 2.14.1+cpu, torchvision 0.29.1+cpu, python 3.13
+koreanize-matplotlib>=0.1  # 그림의 한글 글꼴 (NanumGothic)
+# 실측 버전: torch 2.2.2, torchvision 0.17.2, python 3.11 (requirements-verification-lock.txt 참조)
 
 # Optional public CIFAR Parquet mirror preparation
 pyarrow>=17

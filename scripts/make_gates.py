@@ -44,11 +44,15 @@ def g2():
 def g3():
     e = pd.read_csv(REPORTS / "errors.csv")
     m = pd.read_csv(REPORTS / "error_action_map.csv")
+    vis = pd.read_csv(REPORTS / "errors-visual-review.csv")
     n = len(e)
-    ok = n >= 30 and len(m) >= 3
-    return {"value": f"오분류 {n}건 추출 · 태그 4종 + 조치 매핑 {len(m)}행 · 고양이·개 관련 {int(e.tags.fillna('').str.contains('유사클래스').sum())}건",
+    tags = vis.visual_tags.str.split(";").explode().str.strip().nunique()
+    reviewed = len(vis)
+    ok = n >= 30 and len(m) >= 3 and reviewed >= 30
+    return {"value": (f"오분류 {n}건 추출 · 시각 검토 {reviewed}건(이미지 태그 {tags}종) · "
+                      f"조치 매핑 {len(m)}행 · 고양이·개 관련 {int(e.tags.fillna('').str.contains('유사클래스').sum())}건"),
             "pass": bool(ok),
-            "how": "reports/errors.csv, reports/error_tag_stats.csv, reports/error_action_map.csv — 자동 태그는 가설이며 '라벨 의심'은 육안 검증 실패(미확정)"}
+            "how": "reports/errors.csv, errors-visual-review.csv, figures/error_review_30/, error_action_map.csv — 자동 태그는 가설이고, '라벨 의심'은 판독 30건에서 확정 0건"}
 
 
 def g4():

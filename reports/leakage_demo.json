@@ -1,0 +1,22 @@
+{
+  "data_sha256": "65617e7a9800a8e76b1f03e5d6df802189be9704e40fdd13e13f3e9d460c2973",
+  "test_window": {
+    "n": 252,
+    "first_date": "2025-10-09",
+    "last_date": "2026-10-09"
+  },
+  "split_sizes": {
+    "train": 878,
+    "validation": 125,
+    "test": 252
+  },
+  "model": "표준화+ridge(lag 20, lambda 1.0) — 계수는 각 시나리오의 train 으로만 추정",
+  "baseline_mae": 3.4489740926692325,
+  "detected_by_leakcheck": {
+    "split_order": true,
+    "scaler_fit_range": true,
+    "window_lookahead": true,
+    "feature_causal": true
+  },
+  "note": "변화율 = (정상 MAE − 누수 MAE) / 정상 MAE × 100. 양수면 누수 시나리오가 더 좋아 보인다는 뜻이다."
+}

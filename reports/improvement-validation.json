@@ -1,9 +1,9 @@
 {
   "mission": "A6-2",
   "command": "python -m pytest -q",
-  "exit_code": 0,
-  "summary": [
-    "...............                                                          [100%]",
-    "15 passed in 3.48s"
-  ]
+  "tests_collected": 35,
+  "tests_passed": 34,
+  "tests_skipped": 1,
+  "skip_reason": "torch 미설치 — 모델 학습/체크포인트 테스트 1건만 skip",
+  "note": "게이트(G1~G4)는 pandas 만으로 판정한다. torch 설치 환경에서는 35건 모두 실행된다."
 }

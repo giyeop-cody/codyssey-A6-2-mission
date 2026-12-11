@@ -1,0 +1,31 @@
+gallery_rank,test_row,true_label,prediction,그룹
+1,218,dog,cat,클래스 유사성
+2,264,dog,cat,데이터 품질
+3,3581,cat,dog,배경/잡음
+4,925,dog,cat,클래스 유사성
+5,2713,cat,truck,배경/잡음
+6,590,dog,cat,클래스 유사성
+7,2446,dog,cat,데이터 품질
+8,1203,cat,dog,클래스 유사성
+9,2156,dog,cat,클래스 유사성
+10,3477,cat,dog,객체 부분 촬영
+11,373,dog,cat,배경/잡음
+12,1566,truck,airplane,배경/잡음
+13,3481,truck,airplane,데이터 품질
+14,2176,dog,cat,데이터 품질
+15,1405,dog,cat,클래스 유사성
+16,2300,dog,cat,객체 부분 촬영
+17,803,cat,dog,클래스 유사성
+18,2886,cat,dog,데이터 품질
+19,1799,dog,cat,객체 부분 촬영
+20,3344,cat,dog,데이터 품질
+21,3652,cat,dog,객체 부분 촬영
+22,1622,dog,cat,클래스 유사성
+23,1597,dog,cat,클래스 유사성
+24,518,dog,cat,클래스 유사성
+25,2556,dog,cat,배경/잡음
+26,176,airplane,dog,배경/잡음
+27,2983,airplane,truck,배경/잡음
+28,2458,dog,cat,데이터 품질
+29,2051,dog,cat,클래스 유사성
+30,2840,truck,airplane,객체 부분 촬영
