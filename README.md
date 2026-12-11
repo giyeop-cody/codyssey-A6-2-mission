@@ -12,7 +12,7 @@
 [![발표 자료](https://img.shields.io/badge/발표%20자료-19%20장-58a6ff)](index.html)
 [![License](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
 
-[**발표 자료**](index.html) · [**진단**](reports/diagnosis.md) · [**오차 분석**](reports/error_actions.md) ·
+[**발표 자료**](https://giyeop-cody.github.io/codyssey-A6-2-mission) · [**진단**](reports/diagnosis.md) · [**오차 분석**](reports/error_actions.md) ·
 [**베이스라인**](reports/baseline_report.md) · [**누수**](reports/leakage.md) · [**재현**](docs/reproduce-verification.md)
 
 </div>
